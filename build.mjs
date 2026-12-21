@@ -90,15 +90,18 @@ ${g.sections.map(([h, p]) => `<h2>${h}</h2><p>${p}</p>`).join("")}<p><a href="su
 <footer>References · ${g.sources.map(([name, url]) => `<a href="${url}">${name}</a>`).join(" · ")}</footer></body></html>`,
   );
 }
+const paths = [
+  "",
+  "subwoofer-box-calculator.html",
+  ...guides.map((g) => g.slug + ".html"),
+];
+fs.writeFileSync(
+  "sitemap.txt",
+  paths.map((path) => site + path).join("\n") + "\n",
+);
 fs.writeFileSync(
   "sitemap.xml",
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    [
-      "",
-      "subwoofer-box-calculator.html",
-      ...guides.map((g) => g.slug + ".html"),
-    ]
-      .map((p) => "<url><loc>" + site + p + "</loc></url>")
-      .join("\n") +
+    paths.map((p) => "<url><loc>" + site + p + "</loc></url>").join("\n") +
     "\n</urlset>\n",
 );
