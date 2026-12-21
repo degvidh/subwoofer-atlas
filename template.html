@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>Bass cabinets • 3D field guide</title>
+  /><!-- META -->
   <style>
     * {
       box-sizing: border-box;
@@ -286,13 +286,51 @@
     #collection {
       scroll-margin-top: 14px;
     }
+    #gallery img {
+      height: auto;
+    }
+    .intro {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 6px 3%;
+      color: #555265;
+    }
+    .reading {
+      margin-top: 28px;
+    }
+    .reading div {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .reading a {
+      background: white;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #dddce4;
+    }
+    html:not(.live) :is(main, nav, #filters, #search, #browse) {
+      display: none;
+    }
+    html:not(.live) #gallery button {
+      cursor: default;
+    }
+    .live .fallback {
+      display: none !important;
+    }
   </style>
   <header>
     <h1>
-      Subwoofer Atlas <span style="color: #7854bb">/</span> 3D field guide
+      Subwoofer Atlas <span style="color: #7854bb">/</span> 3D subwoofer cabinet
+      visualizer
     </h1>
     <button id="browse">Browse all 30 ↓</button>
   </header>
+  <p class="intro">
+    Rotate 30 subwoofer box designs, remove panels and compare any two at the
+    same scale. Download the visible parts as a 3D model.
+  </p>
   <nav>
     <div class="tools">
       <button id="solo">Single</button><button id="pair">Compare</button
@@ -339,7 +377,11 @@
       placeholder="Search by design or use, e.g. kick, dipole, 18"
     />
     <p id="empty" hidden>No designs match. Try another term or select All.</p>
-    <div id="gallery"></div>
+    <div id="gallery"><!-- GALLERY --></div>
+    <section class="reading">
+      <h2>Compare subwoofer enclosures</h2>
+      <div><!-- LINKS --></div>
+    </section>
   </div>
   <footer>
     For visual comparison only. Classic V2 and Type O follow HOQS layouts with

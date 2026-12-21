@@ -2,6 +2,8 @@ import { chromium } from "playwright-core";
 import { items } from "./data.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { guides } from "./guides.mjs";
+const base = process.env.ATLAS_URL || new URL("./", import.meta.url).href;
 const b = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
   args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
@@ -10,7 +12,8 @@ try {
   const p = await b.newPage({ viewport: { width: 1170, height: 890 } });
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
-  await p.goto(new URL("index.html", import.meta.url).href);
+  await p.goto(new URL("index.html", base).href);
+  await p.waitForSelector("html.live", { state: "attached" });
   await p.waitForSelector("#gallery button:last-child", { timeout: 20000 });
   assert.equal(await p.locator("#gallery button").count(), items.length);
   if (process.env.SNAPSHOTS) {
@@ -47,6 +50,27 @@ try {
   await p.click("#solo");
   await p.click("#pair");
   assert.equal(await p.evaluate(() => document.body.scrollWidth), 355);
+  const plain = await b.newPage({
+    javaScriptEnabled: false,
+    viewport: { width: 360, height: 800 },
+  });
+  await plain.goto(new URL("index.html", base).href);
+  assert.equal(await plain.locator("#gallery img[alt]:visible").count(), 30);
+  assert.equal(await plain.locator("#gallery .fallback:visible").count(), 30);
+  assert.equal(await plain.locator(".reading a").count(), guides.length);
+  for (const guide of guides) {
+    await p.goto(new URL(guide.slug + ".html", base).href);
+    assert.equal(await p.title(), guide.title + " | Subwoofer Atlas");
+    assert.equal(await p.evaluate(() => document.body.scrollWidth), 355);
+    await p.click(".cta");
+    await p.waitForSelector("#captions select");
+    assert.deepEqual(
+      await p
+        .locator("select")
+        .evaluateAll((list) => list.map((s) => Number(s.value))),
+      guide.pair.map((id) => items.findIndex((row) => row[1] === id)),
+    );
+  }
   assert.deepEqual(errors, []);
   console.log("Viewer, filters, downloads and mobile layout passed");
 } finally {

@@ -1,5 +1,7 @@
 # Subwoofer Atlas
 
+[Open the 3D subwoofer box and cabinet visualizer](https://degvidh.github.io/subwoofer-atlas/) · [Compare TH18 and FT30](https://degvidh.github.io/subwoofer-atlas/th18-vs-ft30-tapped-horns.html)
+
 An interactive field guide to 30 subwoofer layouts. Rotate two cabinets together, compare their footprints at the same scale, and remove a side or top panel to see how the chambers connect.
 
 ![Classic V2 and Type O comparison](preview.png)

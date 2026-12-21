@@ -15,6 +15,12 @@ let selected = [1, 6],
   count = 2,
   view = 0,
   filter = 0;
+const pair = new URLSearchParams(location.search)
+  .get("compare")
+  ?.split(",")
+  .map((id) => items.findIndex((row) => row[1] === id));
+if (pair?.length === 2 && pair.every((i) => i >= 0) && pair[0] !== pair[1])
+  selected = pair;
 const ctrl = new OrbitControls(cam, r.domElement);
 ctrl.enablePan = false;
 ctrl.minZoom = 0.55;
@@ -262,21 +268,33 @@ function filters() {
 $("#search").oninput = filters;
 r.setSize(540, 344);
 items.forEach(([n, id, w, h, d, use], i) => {
-  cam.position.set(...(i >= 8 ? [5, 2.5, 3.5] : [3.5, 4.9, 4]));
-  cam.lookAt(0, 0, 0);
-  cam.updateMatrixWorld();
-  let [x, y] = extent(i);
-  layers(models[i], true);
-  paint(i, 0, 540, 344, Math.max((x * 344) / 540, y) * 1.09);
-  let b = document.createElement("button");
-  b.innerHTML =
-    '<img alt="" width="540" style="max-width:100%" src="' +
-    r.domElement.toDataURL("image/jpeg", 0.91) +
-    '"><b>' +
-    n +
-    "</b><span>" +
-    use +
-    "</span>";
+  const b = $("#gallery").children[i];
+  if (location.protocol === "file:") {
+    const img = b.querySelector("img");
+    // Preserve standalone use if the HTML is copied without the images directory.
+    const fallback = () => {
+      const oldPosition = cam.position.clone(),
+        oldZoom = cam.zoom,
+        oldView = view;
+      view = 0;
+      cam.zoom = 1;
+      cam.position.set(...(i >= 8 ? [5, 2.5, 3.5] : [3.5, 4.9, 4]));
+      cam.lookAt(0, 0, 0);
+      cam.updateMatrixWorld();
+      const [x, y] = extent(i);
+      layers(models[i], true);
+      r.setSize(540, 344);
+      paint(i, 0, 540, 344, Math.max((x * 344) / 540, y) * 1.09);
+      img.src = r.domElement.toDataURL("image/jpeg", 0.91);
+      cam.position.copy(oldPosition);
+      cam.zoom = oldZoom;
+      view = oldView;
+      ctrl.update();
+      refresh(false);
+    };
+    if (img.complete && !img.naturalWidth) queueMicrotask(fallback);
+    else img.addEventListener("error", fallback, { once: true });
+  }
   b.onclick = () => {
     selected = [i, selected[0] === i ? selected[1] : selected[0]];
     count = 1;
@@ -286,8 +304,8 @@ items.forEach(([n, id, w, h, d, use], i) => {
     refresh();
     window.scrollTo(0, 0);
   };
-  $("#gallery").appendChild(b);
 });
+document.documentElement.classList.add("live");
 r.setPixelRatio(Math.min(devicePixelRatio, 2));
 ctrl.addEventListener("change", draw);
 new ResizeObserver(() => refresh(false)).observe(host);
