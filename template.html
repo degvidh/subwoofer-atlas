@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Bass cabinets • 3D field guide</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f7f7fa;
+      color: #20202c;
+      font:
+        15px/1.4 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    footer,
+    .wrap {
+      max-width: 1340px;
+      margin: auto;
+      padding: 16px 3%;
+    }
+    header,
+    nav,
+    .tools,
+    aside {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding-bottom: 0;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(20px, 3vw, 31px);
+      letter-spacing: -0.045em;
+    }
+    small,
+    .dim {
+      font-size: 12px;
+      color: #605b74;
+    }
+    button,
+    select,
+    label {
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      background: white;
+      color: inherit;
+      border: 1px solid #d8d6e2;
+      border-radius: 9px;
+      padding: 8px 12px;
+    }
+    button[aria-pressed="true"],
+    .primary {
+      background: #37245e;
+      color: white;
+      border-color: #37245e;
+    }
+    button:hover {
+      border-color: #865ee3;
+    }
+    input {
+      accent-color: #7044bf;
+    }
+    nav {
+      padding-bottom: 4px;
+    }
+    .tools {
+      justify-content: flex-start;
+    }
+    .wrap {
+      padding-top: 8px;
+    }
+    main {
+      border-radius: 16px;
+      background: #e9e9ef;
+      overflow: hidden;
+      position: relative;
+    }
+    #stage {
+      height: clamp(320px, 49vh, 670px);
+      cursor: grab;
+    }
+    canvas {
+      display: block;
+    }
+    #stage:active {
+      cursor: grabbing;
+    }
+    #captions,
+    .info {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 12px;
+    }
+    #captions {
+      text-align: center;
+      padding: 15px 10px 0;
+    }
+    select {
+      font-weight: 600;
+      max-width: 100%;
+      min-width: 0;
+    }
+    #captions > div {
+      min-width: 0;
+    }
+    .dim {
+      margin-top: 4px;
+    }
+    aside {
+      justify-content: center;
+      padding: 10px 4px;
+    }
+    aside label {
+      background: transparent;
+      border: none;
+      padding: 4px;
+    }
+    h3 {
+      font-size: 17px;
+      margin-bottom: 3px;
+      letter-spacing: -0.02em;
+    }
+    .info article {
+      padding: 16px;
+      background: white;
+      border: 1px solid #e7e5ed;
+      border-radius: 12px;
+    }
+    article p {
+      color: #555265;
+      font-size: 14px;
+    }
+    .info {
+      margin: 12px 0 22px;
+    }
+    .tag {
+      display: block;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 10px;
+      color: #7050a7;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    #gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    #gallery button {
+      padding: 0 0 12px;
+      text-align: left;
+      overflow: hidden;
+      position: relative;
+    }
+    #gallery img {
+      width: 100%;
+      display: block;
+      margin-bottom: 10px;
+    }
+    #gallery b,
+    #gallery span {
+      display: block;
+      padding: 0 12px;
+    }
+    #gallery span {
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    #gallery button[aria-pressed="true"] img {
+      background: #e9e9ef;
+    }
+    .bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    h2 {
+      font-size: 20px;
+      margin-right: auto;
+    }
+    footer {
+      font-size: 13px;
+      color: #59556d;
+      padding-bottom: 28px;
+    }
+    a {
+      color: #563399;
+    }
+    #hint {
+      text-align: center;
+      padding-bottom: 10px;
+    }
+    #hint small {
+      font-size: 12px;
+    }
+    @media (max-width: 720px) {
+      #gallery {
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+      }
+      .info {
+        grid-auto-flow: row;
+        gap: 6px;
+      }
+      .info article {
+        padding: 10px;
+      }
+      button,
+      label,
+      select {
+        font-size: 12px;
+        padding: 7px;
+      }
+      #stage {
+        height: 315px;
+      }
+      #stage.pair {
+        height: 230px;
+      }
+      .tools {
+        gap: 4px;
+      }
+      #captions {
+        padding: 10px 4px 0;
+        gap: 4px;
+      }
+      #gallery b,
+      #gallery span {
+        padding: 0 8px;
+      }
+      #gallery span {
+        font-size: 12px;
+      }
+      .dim {
+        font-size: 11px;
+      }
+      aside {
+        gap: 2px;
+      }
+      h3 {
+        font-size: 15px;
+      }
+    }
+    #search {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font: inherit;
+      margin-bottom: 12px;
+      border: 1px solid #d8d6e2;
+    }
+    #empty {
+      margin: 20px 0;
+    }
+    .save {
+      margin-top: 10px;
+      color: #51388b;
+      font-size: 13px;
+    }
+    #gallery [hidden] {
+      display: none;
+    }
+    #gallery button:focus-visible {
+      outline: 3px solid #7854bb;
+    }
+    #collection {
+      scroll-margin-top: 14px;
+    }
+  </style>
+  <header>
+    <h1>
+      Subwoofer Atlas <span style="color: #7854bb">/</span> 3D field guide
+    </h1>
+    <button id="browse">Browse all 30 ↓</button>
+  </header>
+  <nav>
+    <div class="tools">
+      <button id="solo">Single</button><button id="pair">Compare</button
+      ><button id="swap">Swap</button>
+    </div>
+    <div class="tools" id="views">
+      <button>3D</button><button>Front</button><button>Top</button
+      ><button>Side</button><button>Drivers only</button>
+    </div>
+  </nav>
+  <div class="wrap">
+    <main>
+      <div id="captions"></div>
+      <div id="stage"></div>
+      <aside>
+        <label><input type="checkbox" id="cover" /> Outer panel</label
+        ><label><input type="checkbox" id="braces" /> Braces</label
+        ><label><input type="checkbox" id="driver" checked /> Drivers</label
+        ><label id="hatchLabel"
+          ><input type="checkbox" id="hatch" checked /> Type O hatch</label
+        ><label><input type="checkbox" id="scale" checked /> Same scale</label>
+      </aside>
+      <div id="hint">
+        <small
+          >Drag to rotate · Scroll or pinch to zoom · Width × height × depth in
+          cm</small
+        >
+      </div>
+    </main>
+    <div class="info"></div>
+    <div class="bar">
+      <h2 id="collection">All 30 designs</h2>
+      <div class="tools" id="filters">
+        <button>All</button><button>Paraflex</button><button>Horns</button
+        ><button>Reflex &amp; ports</button><button>Sealed</button
+        ><button>Bandpass</button><button>Dipoles</button><button>Lines</button
+        ><button>New 12</button>
+      </div>
+    </div>
+    <input
+      id="search"
+      type="search"
+      aria-label="Search enclosures"
+      placeholder="Search by design or use, e.g. kick, dipole, 18"
+    />
+    <p id="empty" hidden>No designs match. Try another term or select All.</p>
+    <div id="gallery"></div>
+  </div>
+  <footer>
+    For visual comparison only. Classic V2 and Type O follow HOQS layouts with
+    simplified bracing and hardware. Other folds illustrate the design
+    principle. Driver shapes are generic. Size and power handling depend on the
+    chosen build. Use the original plans for fabrication.<br /><br />
+    References ·
+    <a href="https://www.hoqs.com.au/projects/paraflex-type-c-classic-v2"
+      >HOQS Classic V2</a
+    >
+    ·
+    <a href="https://www.hoqs.com.au/projects/paraflex-1x18-type-o-subwoofer"
+      >Type O</a
+    >
+    ·
+    <a
+      href="https://www.scribd.com/document/862691772/PARAFLEX-C-2E-Golden-Formula-1x18-v42-11"
+      >Golden Formula</a
+    >
+    · <a href="https://stm-d.com/en/plans/xoc1-th18/">TH18</a> ·
+    <a
+      href="https://www.diyaudio.com/community/threads/c-e-x-pa-flat-to-30-ft30-pa-th-awesomeness.178029/page-56"
+      >FT30</a
+    >
+    ·
+    <a
+      href="https://autoconfig.freespeakerplans.com/plans?id=11%3Acubo-18&view=article"
+      >Cubo</a
+    >
+    · <a href="https://www.diysubwoofers.org/bnd/">Bandpass</a> ·
+    <a href="https://www.diysubwoofers.org/prd/">Passive radiators</a> ·
+    <a href="https://linkwitzlab.com/proto.htm">Dipoles</a> ·
+    <a href="https://www.svsound.com/products/3000-micro-revolution-subwoofer"
+      >Opposed drivers</a
+    >
+    ·
+    <a
+      href="https://jazzman-esl-page.blogspot.com/2011/01/ripole-subs-are-underway.html"
+      >Ripole</a
+    >
+  </footer>
+  <!-- APP -->
+</html>
