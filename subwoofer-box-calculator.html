@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>
+      Free Subwoofer Box Volume Calculator &amp; Sealed Response | Subwoofer
+      Atlas
+    </title>
+    <meta
+      name="description"
+      content="Calculate net subwoofer box volume in litres and cubic feet. Adjust the driver parameters to see an estimated sealed-box response curve, Qtc and F3."
+    />
+    <link
+      rel="canonical"
+      href="https://degvidh.github.io/subwoofer-atlas/subwoofer-box-calculator.html"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 940px;
+        margin: auto;
+        padding: 28px 4%;
+        background: #f7f7fa;
+        color: #252135;
+        font: 16px/1.45 system-ui;
+      }
+      a {
+        color: #623ba8;
+      }
+      h1 {
+        font-size: clamp(25px, 4vw, 36px);
+        letter-spacing: -0.04em;
+        line-height: 1.2;
+        margin-bottom: 10px;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 0;
+      }
+      section {
+        background: white;
+        padding: 20px;
+        border: 1px solid #e1dfea;
+        border-radius: 16px;
+        margin: 18px 0;
+      }
+      input,
+      button,
+      select {
+        font: inherit;
+        padding: 9px;
+        border-radius: 8px;
+        border: 1px solid #c4bdd5;
+        color: inherit;
+        background: white;
+        min-width: 0;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      input {
+        width: 100%;
+        margin-top: 5px;
+      }
+      label {
+        font-size: 14px;
+        min-width: 0;
+      }
+      input {
+        font-size: 16px;
+      }
+      header,
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .grid {
+        margin: 16px 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+        gap: 12px;
+      }
+      output {
+        display: block;
+        font-weight: 600;
+        color: #6034a4;
+        font-size: 19px;
+      }
+      p {
+        margin: 10px 0;
+        color: #504c60;
+      }
+      canvas {
+        width: 100%;
+        height: 260px;
+      }
+      small {
+        color: #575269;
+      }
+      #error {
+        color: #ad3030;
+      }
+      footer {
+        margin-bottom: 24px;
+      }
+      button {
+        background: #37245e;
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="index.html">← Subwoofer Atlas</a
+      ><button type="reset" form="calc">Reset example</button>
+    </header>
+    <h1>Subwoofer box volume calculator</h1>
+    <p>
+      Enter outside dimensions for a rectangular cabinet. The calculator
+      subtracts two panel thicknesses from each dimension, then subtracts the
+      space taken up by the driver, braces and any port.
+    </p>
+    <form id="calc">
+      <section>
+        <div class="row">
+          <h2>Cabinet dimensions</h2>
+          <select aria-label="Dimension units" id="units">
+            <option value="1">Millimetres</option>
+            <option value="25.4">Inches</option>
+          </select>
+        </div>
+        <div class="grid">
+          <label
+            >Width<input type="number" step="any" value="536" required
+          /></label>
+          <label
+            >Height<input type="number" step="any" value="536" required
+          /></label>
+          <label
+            >Depth<input type="number" step="any" value="536" required
+          /></label>
+          <label
+            >Panel thickness<input type="number" step="any" value="18" required
+          /></label>
+          <label
+            >Displacement (L)<input type="number" step="any" value="5" required
+          /></label>
+        </div>
+        <output id="volume"></output>
+        <p id="error" role="alert"></p>
+      </section>
+      <section>
+        <h2>Sealed subwoofer frequency response</h2>
+        <p>
+          For a single driver in a sealed box, replace the example values with
+          the Thiele–Small parameters from the driver’s datasheet. Only count
+          the driver and bracing in displacement.
+        </p>
+        <div class="grid">
+          <label
+            >Resonance · Fs (Hz)<input
+              type="number"
+              step="any"
+              value="30"
+              required
+          /></label>
+          <label
+            >Total Q · Qts<input type="number" step="any" value="0.4" required
+          /></label>
+          <label
+            >Equivalent volume · Vas (L)<input
+              type="number"
+              step="any"
+              value="180"
+              required
+          /></label>
+        </div>
+        <output id="result"></output
+        ><canvas
+          aria-label="Estimated sealed response relative to the passband from 10 to 200 Hz"
+          role="img"
+        ></canvas>
+        <small
+          >Dashed line at −3 dB. F3 is where the response crosses this level. Fc
+          is the system resonance. Qtc describes the damping of the driver in
+          the box.</small
+        >
+      </section>
+    </form>
+    <noscript>Enable JavaScript to calculate the volume and response.</noscript>
+    <h2>What happens if you make the box bigger?</h2>
+    <p>
+      Try increasing depth while keeping the other values fixed. In a sealed
+      box, the larger air volume acts as a softer spring, lowering Fc and Qtc.
+      The curve shows relative response only. It excludes room effects, power
+      limits, cone travel and equalization.
+    </p>
+    <p>
+      You can use the volume calculation for a rectangular ported box too. The
+      sealed curve does not apply to ported, bandpass or horn enclosures.
+    </p>
+    <footer>
+      <a href="sealed-vs-ported-subwoofer-box.html"
+        >Compare sealed and ported boxes</a
+      >
+      ·
+      <a href="https://www.diysubwoofers.org/sld/"
+        >Sealed enclosure design reference</a
+      >
+    </footer>
+    <script>
+      const form = document.querySelector("form"),
+        fields = [...form.querySelectorAll("input")],
+        canvas = document.querySelector("canvas"),
+        unit = document.querySelector("select"),
+        vol = document.querySelector("#volume"),
+        result = document.querySelector("#result"),
+        msg = document.querySelector("#error");
+      let previous = 1;
+      function update() {
+        const w = canvas.clientWidth,
+          h = 260,
+          scale = window.devicePixelRatio || 1;
+        canvas.width = w * scale;
+        canvas.height = h * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+        let [a, b, c, t, d, f, q, v] = fields.map(
+          (el, i) => el.valueAsNumber * (i < 4 ? previous : 1),
+        );
+        const gross = ((a - 2 * t) * (b - 2 * t) * (c - 2 * t)) / 1e6,
+          net = gross - d;
+        msg.textContent = vol.textContent = result.textContent = "";
+        if (!(
+          t > 0 &&
+          Math.min(a, b, c) > 2 * t &&
+          d >= 0 &&
+          net > 0 &&
+          Number.isFinite(gross)
+        )) {
+          msg.textContent =
+            "Check the panel thickness, outside dimensions and displacement. Net volume must be positive.";
+          return;
+        }
+        vol.textContent =
+          net.toFixed(2) +
+          " L net · " +
+          (net / 28.316846592).toFixed(2) +
+          " ft³ · " +
+          gross.toFixed(2) +
+          " L before displacement";
+        if (!(f > 0 && q > 0 && v > 0)) {
+          result.textContent = "Enter positive driver parameters.";
+          return;
+        }
+        const k = Math.sqrt(1 + v / net),
+          fc = f * k,
+          qt = q * k,
+          s = 1 / (qt * qt) - 2,
+          f3 = fc * Math.sqrt((s + Math.hypot(s, 2)) / 2);
+        const db = (hz) => {
+          const x = hz / fc;
+          return 20 * Math.log10((x * x) / Math.hypot(1 - x * x, x / qt));
+        };
+        result.textContent =
+          "F3 " +
+          f3.toFixed(1) +
+          " Hz · Fc " +
+          fc.toFixed(1) +
+          " Hz · Qtc " +
+          qt.toFixed(2);
+        if (![fc, qt, f3, db(10), db(200)].every(Number.isFinite)) {
+          result.textContent = "Check the parameter range.";
+          return;
+        }
+        const top = Math.max(6, Math.ceil((20 * Math.log10(qt + 1)) / 6) * 6),
+          left = 53,
+          right = w - 20;
+        const X = (hz) =>
+            left + ((right - left) * Math.log(hz / 10)) / Math.log(20),
+          Y = (y) => 16 + ((top - y) * 208) / (top + 30);
+        function line(x, y, u, z, color) {
+          ctx.strokeStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(u, z);
+          ctx.stroke();
+        }
+        ctx.font = "12px system-ui";
+        ctx.fillStyle = "#504c60";
+        ctx.textAlign = "right";
+        for (let val = -30; val <= top; val += top > 18 ? 12 : 6) {
+          line(left, Y(val), right, Y(val), "#ddd9e7");
+          ctx.fillText(val + " dB", left - 6, Y(val) + 4);
+        }
+        ctx.textAlign = "center";
+        for (let hz of w < 420
+          ? [10, 30, 80, 200]
+          : [10, 20, 30, 40, 60, 80, 100, 150, 200]) {
+          line(X(hz), 16, X(hz), 224, "#eeeaf6");
+          ctx.fillText(hz, X(hz), 241);
+        }
+        ctx.fillText("Hz", (left + right) / 2, 257);
+        ctx.setLineDash([4, 4]);
+        line(left, Y(-3), right, Y(-3), "#976421");
+        ctx.setLineDash([]);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(left, 16, right - left, 208);
+        ctx.clip();
+        ctx.beginPath();
+        for (let i = 0; i <= 400; i++) {
+          const hz = 10 * 20 ** (i / 400);
+          ctx.lineTo(X(hz), Y(db(hz)));
+        }
+        ctx.strokeStyle = "#7044bf";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+      }
+      form.oninput = (e) => {
+        if (e.target === unit) {
+          const next = Number(unit.value);
+          for (const el of fields.slice(0, 4))
+            if (el.value)
+              el.value = +((el.valueAsNumber * previous) / next).toFixed(8);
+          previous = next;
+        }
+        update();
+      };
+      form.onreset = () => {
+        previous = 1;
+        queueMicrotask(update);
+      };
+      form.onsubmit = (e) => e.preventDefault();
+      new ResizeObserver(update).observe(canvas);
+      update();
+    </script>
+  </body>
+</html>

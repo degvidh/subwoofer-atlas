@@ -85,7 +85,7 @@ ${models
   .join("")}</section>
 <small>Width × height × depth · Simplified examples, individually scaled</small>
 <p><a class="cta" href="./index.html?compare=${g.pair.join(",")}">Compare at the same scale in 3D →</a></p><p>${g.cue}</p>
-${g.sections.map(([h, p]) => `<h2>${h}</h2><p>${p}</p>`).join("")}</main>
+${g.sections.map(([h, p]) => `<h2>${h}</h2><p>${p}</p>`).join("")}<p><a href="subwoofer-box-calculator.html">Calculate net box volume and sealed response</a></p></main>
 <nav><h2>More cabinet comparisons</h2>${links(g)}</nav>
 <footer>References · ${g.sources.map(([name, url]) => `<a href="${url}">${name}</a>`).join(" · ")}</footer></body></html>`,
   );
@@ -93,7 +93,11 @@ ${g.sections.map(([h, p]) => `<h2>${h}</h2><p>${p}</p>`).join("")}</main>
 fs.writeFileSync(
   "sitemap.xml",
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    ["", ...guides.map((g) => g.slug + ".html")]
+    [
+      "",
+      "subwoofer-box-calculator.html",
+      ...guides.map((g) => g.slug + ".html"),
+    ]
       .map((p) => "<url><loc>" + site + p + "</loc></url>")
       .join("\n") +
     "\n</urlset>\n",

@@ -71,6 +71,15 @@ try {
       guide.pair.map((id) => items.findIndex((row) => row[1] === id)),
     );
   }
+  await p.goto(new URL("subwoofer-box-calculator.html", base).href);
+  assert.match(await p.locator("#volume").innerText(), /120.00 L net/);
+  assert.match(await p.locator("#result").innerText(), /Fc 47.4 Hz/);
+  await p.selectOption("select", "25.4");
+  assert.match(await p.locator("#volume").innerText(), /120.00 L net/);
+  await p.locator("input").first().fill("0");
+  assert.ok(await p.locator("#error").innerText());
+  await p.click("button");
+  assert.equal(await p.evaluate(() => document.body.scrollWidth), 355);
   assert.deepEqual(errors, []);
   console.log("Viewer, filters, downloads and mobile layout passed");
 } finally {
